@@ -1,0 +1,20 @@
+{
+  "id": "./",
+  "name": "gnujS – sjung baklänges",
+  "short_name": "gnujS",
+  "description": "Sällskapsspel: sjung en låtsnutt, härma den baklänges och se hur likt det blev.",
+  "lang": "sv",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#ffb1cd",
+  "theme_color": "#ffb1cd",
+  "categories": ["games", "music"],
+  "icons": [
+    {"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable"},
+    {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}

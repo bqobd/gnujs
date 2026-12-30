@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<title>gnujS</title>
+<meta name="claude:search" content="Ett sällskapsspel på svenska, även känt som reverse singing. En sjunger en bit av en låt, nästa hör den baklänges och härmar, och härmningen spelas sedan upp baklänges och får poäng i procent. Finns som duell, lagkamp, gissa låten, viskleken och prat. Ser ut som en mobilapp: rosa skärm, rött kassettband och stora runda knappar.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#ffb1cd" media="(prefers-color-scheme:light)"><meta name="theme-color" content="#2c0719" media="(prefers-color-scheme:dark)">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="gnujS">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@500;700&family=Shrikhand&display=swap">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffb1cd,#2c0719);--ink:light-dark(#38051d,#ffd9e7);--red:light-dark(#e8301c,#ff4d35);--shade:light-dark(#b81d10,#c22c1b);
+--tape:light-dark(#38051d,#14020b);--claude-color:var(--ink)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 18px/1.4 Figtree,system-ui,sans-serif;overflow-x:clip;-webkit-user-select:none;user-select:none}
+main{height:100%;min-height:530px;max-width:460px;margin:auto;padding:10px 20px 22px;display:flex;flex-direction:column;gap:14px;text-align:center}
+nav{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;min-height:44px}
+nav claude-share{justify-self:end}
+#home{width:44px;height:44px;padding:0;border:0;border-radius:50%;background:transparent;color:inherit;cursor:pointer;grid-column:1}
+#home svg{width:26px;height:26px;display:block;margin:auto}
+#dots{display:flex;gap:8px;grid-column:2}
+#dots i{width:10px;height:10px;border-radius:5px;background:var(--ink);opacity:.28;transition:width .3s}
+#dots i.on{width:34px;opacity:1;background:var(--red)}
+#deck{flex:1 1 0;min-height:110px;max-height:290px;width:100%;margin-block:auto;transition:transform .7s cubic-bezier(.6,0,.3,1)}
+#deck.back{transform:scaleX(-1)}
+h1{font:400 42px/1.05 Shrikhand,Georgia,serif;height:44px;margin:0 0 6px;display:flex;align-items:center;justify-content:center;white-space:nowrap}
+h1:focus{outline:0}
+p{margin:0;text-wrap:balance}
+#wave{display:block;flex:none;width:100%;height:64px;background:var(--tape);border-radius:14px}
+#dock{flex:none;display:flex;justify-content:center;align-items:flex-start;gap:clamp(6px,2.5vw,22px);min-height:142px;padding-top:6px}
+#dock button{width:min(112px,29vw);padding:0;border:0;background:none;color:inherit;font:700 17px/1.2 Figtree,system-ui,sans-serif;cursor:pointer}
+#dock span{display:grid;place-items:center;width:min(100px,27vw);height:min(100px,27vw);margin:0 auto 16px;border-radius:50%;color:var(--on);
+ background:radial-gradient(circle at 50% 18%,rgb(255 255 255/.38),transparent 58%),var(--face);box-shadow:0 8px 0 var(--edge),0 14px 18px rgb(56 5 29/.28);transition:transform .08s,box-shadow .08s}
+#dock button:active span{transform:translateY(6px);box-shadow:0 2px 0 var(--edge),0 4px 8px rgb(56 5 29/.28)}
+#dock svg{width:44px;height:44px;fill:currentColor}
+#dock .small{width:min(82px,23vw);padding-top:16px;font-size:16px}#dock .small span{width:68px;height:68px}#dock .small svg{width:28px;height:28px}
+.red{--face:#e3270f;--edge:#971506;--on:#fff}.sun{--face:#ffd22e;--edge:#c48a00;--on:#38051d}.milk{--face:#fff3f7;--edge:#cf7c9d;--on:#38051d}
+#dock .stop span{position:relative}
+#dock .stop span::after{content:"";position:absolute;inset:-10px;border-radius:50%;background:conic-gradient(var(--ink) calc(var(--p,0)*1turn),transparent 0);-webkit-mask:radial-gradient(closest-side,transparent calc(100% - 6px),#000 calc(100% - 5px));mask:radial-gradient(closest-side,transparent calc(100% - 6px),#000 calc(100% - 5px))}
+#dock .num{font:400 54px/1 Shrikhand,Georgia,serif}
+#pills{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+#pills button{flex:1 1 0;min-width:50px;min-height:52px;padding:4px 14px;border:0;border-radius:26px;background:var(--ink);color:var(--bg);font:700 17px/1.2 Figtree,system-ui,sans-serif;cursor:pointer;white-space:nowrap}
+#pills .toggle{flex:0 1 170px;background:transparent;color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}
+#pills [aria-pressed=true]{background:#ffd22e;color:#38051d;box-shadow:none}
+#pills .nr{flex:0 0 50px;padding:0}#pills .wide{flex:1 1 100%}
+#pills button:active{transform:scale(.97)}
+#tape{position:relative;flex:none}
+#bits button{position:absolute;top:0;bottom:0;padding:0;border:0;background:transparent;cursor:pointer;border-radius:14px}
+#bits button+button::before{content:"";position:absolute;left:-3px;top:0;bottom:0;width:6px;background:var(--bg)}
+#party{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:9}
+dialog{width:min(460px,100%);max-width:none;max-height:92%;margin:auto auto 0;padding:26px 20px 28px;border:0;border-radius:28px 28px 0 0;background:var(--bg);color:var(--ink);text-align:left}
+dialog::backdrop{background:rgb(30 2 14/.6)}
+dialog h2{font:400 30px/1.1 Shrikhand,Georgia,serif;margin:0 0 14px}
+dialog button{display:block;width:100%;min-height:64px;margin-top:10px;padding:10px 18px;border:0;border-radius:20px;background:light-dark(#ffd3e2,#4a1230);color:inherit;font:500 16px/1.35 Figtree,system-ui,sans-serif;text-align:left;cursor:pointer}
+dialog button b{display:block;font-size:19px}
+dialog button[aria-pressed=true]{background:#ffd22e;color:#38051d}
+dialog .plain{min-height:54px;text-align:center;font-weight:700;font-size:17px}dialog .yes{background:#d42310;color:#fff}
+button:disabled{opacity:.5}
+:focus-visible{outline:3px solid var(--ink);outline-offset:4px;border-radius:14px}
+#msg{padding:12px 16px;background:#ffd22e;color:#38051d;border-radius:14px;font-size:16px}
+@media(max-height:620px){main{gap:10px;padding:4px 20px 14px;min-height:500px}#deck{min-height:70px}#dock{min-height:0}}
+@media(prefers-reduced-motion:reduce){#deck,#dots i{transition:none}}
+</style>
+</head>
+<body>
+<main>
+  <nav>
+    <button id="home" aria-label="Börja om" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
+    <div id="dots" role="img"><i></i><i></i><i></i></div>
+    <claude-share></claude-share>
+  </nav>
+  <svg id="deck" viewBox="0 0 400 262" aria-hidden="true">
+    <defs><clipPath id="win"><rect x="92" y="112" width="216" height="66" rx="33"/></clipPath></defs>
+    <rect x="8" y="14" width="392" height="248" rx="18" fill="var(--ink)" opacity=".2"/>
+    <rect width="392" height="248" rx="18" fill="var(--shade)"/>
+    <rect width="392" height="240" rx="18" fill="var(--red)"/>
+    <path d="M18 3h356" stroke="#fff" stroke-opacity=".45" stroke-width="3" stroke-linecap="round"/>
+    <rect x="24" y="22" width="344" height="172" rx="10" fill="#fff3f7"/>
+    <path d="M24 88h344v26H24z" fill="#ffd22e"/><path d="M24 114h344v26H24z" fill="#ff8a1f"/><path d="M24 140h344v26H24z" fill="#ff5f93"/>
+    <path d="M44 74h304" stroke="#38051d" stroke-opacity=".25" stroke-width="2"/>
+    <text id="tag" x="46" y="66" font-family="Shrikhand,Georgia,serif" font-size="34" fill="#38051d">gnujS</text>
+    <text id="tagline" x="348" y="64" text-anchor="end" font-family="Figtree,system-ui,sans-serif" font-weight="700" font-size="19" fill="#38051d">sjung baklänges</text>
+    <rect x="84" y="104" width="232" height="82" rx="41" fill="#38051d"/>
+    <g clip-path="url(#win)"><rect x="92" y="112" width="216" height="66" fill="#f6c3d6"/>
+      <circle id="ra" cx="136" cy="145" r="70" fill="#5a2a22"/><circle id="rb" cx="264" cy="145" r="26" fill="#5a2a22"/></g>
+    <g id="ha" transform="translate(136 145)"></g><g id="hb" transform="translate(264 145)"></g>
+    <path d="M84 240l12-36h200l12 36z" fill="var(--shade)"/>
+    <g fill="#38051d"><circle cx="128" cy="224" r="8"/><circle cx="264" cy="224" r="8"/><rect x="164" y="217" width="12" height="12" rx="2"/><rect x="216" y="217" width="12" height="12" rx="2"/></g>
+    <g fill="#fff" fill-opacity=".6"><circle cx="12" cy="12" r="4"/><circle cx="380" cy="12" r="4"/><circle cx="12" cy="228" r="4"/><circle cx="380" cy="228" r="4"/></g>
+  </svg>
+  <div aria-live="polite"><h1 id="head" tabindex="-1">Sjung en låtsnutt</h1><p id="sub">5–10 sekunder räcker.</p></div>
+  <div id="tape"><canvas id="wave" aria-hidden="true"></canvas><div id="bits"></div></div>
+  <p id="msg" role="alert" hidden></p>
+  <div id="dock"></div>
+  <div id="pills"></div>
+</main>
+<dialog id="sheet" aria-labelledby="sh"></dialog>
+<canvas id="party" aria-hidden="true"></canvas>
+<script>
+{
+const $=i=>document.getElementById(i), MAX=[15,25], calm=matchMedia('(prefers-reduced-motion:reduce)');
+const ICON={
+ play:'<path d="M6 3.2v17.6a1 1 0 0 0 1.5.9l14-8.8a1 1 0 0 0 0-1.8l-14-8.8A1 1 0 0 0 6 3.2z"/>',
+ pause:'<rect x="4.5" y="3" width="5.5" height="18" rx="1.5"/><rect x="14" y="3" width="5.5" height="18" rx="1.5"/>',
+ stop:'<rect x="4" y="4" width="16" height="16" rx="3"/>',
+ mic:'<rect x="8" y="1.5" width="8" height="13" rx="4"/><path d="M4.5 11a7.5 7.5 0 0 0 15 0M12 18.5V22M8 22h8" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>',
+ next:'<path d="M4 12h15M12.5 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>',
+ redo:'<path d="M4 4v6h6M4.6 10A8.5 8.5 0 1 1 3.6 14" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>',
+ tip:'<path d="M12 1.5a7 7 0 0 0-4 12.7V17h8v-2.8a7 7 0 0 0-4-12.7z"/><rect x="8.5" y="18.4" width="7" height="2" rx="1"/><rect x="10" y="21.2" width="4" height="1.8" rx=".9"/>',
+ people:'<circle cx="8" cy="7.5" r="4"/><path d="M.8 20.5a7.2 7.2 0 0 1 14.4 0z"/><path d="M14.6 3.8a4 4 0 1 1 .6 7.4M17 13.4a7.2 7.2 0 0 1 6.2 7.1h-5.4" />',
+ check:'<path d="M4 12.8l5.4 5.4L20.5 6.6" fill="none" stroke="currentColor" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>',
+ eye:'<path d="M1 12s4-7.5 11-7.5S23 12 23 12s-4 7.5-11 7.5S1 12 1 12z"/><circle cx="12" cy="12" r="4.4" fill="#fff"/><circle cx="12" cy="12" r="2.3" fill="#38051d"/>',
+ save:'<path d="M12 3v12M6.5 10L12 15.5 17.5 10M4 20.5h16" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>'};
+
+const svg=n=>`<svg viewBox="0 0 24 24" aria-hidden="true">${ICON[n]}</svg>`;
+const MODES={
+ duell:['Duell','En sjunger, en härmar.','gnujS'],
+ gissa:['Gissa låten','Alla gissar innan ni får höra originalet.','Gissa låten'],
+ lag:['Lagkamp','Två lag, tre rundor. Appen räknar poängen.','Lagkamp'],
+ visk:['Viskleken','Mobilen går runt. Alla härmar den förra.','Viskleken'],
+ prata:['Prata','Säg en mening i stället. Lättast för barn.','Baklängesprat']};
+const SONGS=['en julsång','en barnvisa','en ABBA-låt','en vaggvisa','en snapsvisa','något av Avicii','en Disneylåt','en 80-talslåt','en 90-talslåt','en mellolåt','en rocklåt','en hejaramsa','en tv-signatur','en schlager','en sommarlåt','en kärlekslåt','en sorglig låt','en reklamlåt','en midsommarlåt','en Queenlåt'];
+const LINES=['Jag vill ha glass till frukost','Var har du lagt mina strumpor?','Katten sover i tvättkorgen','Sju sjösjuka sjömän','Idag är det min födelsedag','Kan vi åka och bada nu?','Det spökar i källaren','Mormor kör motorcykel','En kopp kaffe och en kanelbulle','Vem har ätit min smörgås?','God natt och sov så gott','Dansa med mig hela natten'];
+const TEAM=['Röda laget','Gula laget'];
+let mode='duell', tip='', pts=[0,0], round=0, chain=[], passing=false, open=false, score=0, arm=null, slow=false, queue=[], canSave=!window.claude?.use;
+let step=0, song=null, copy=null, rec=null, busy=false, playing=null, shown=null, plays=[], turn=0, last=0, ctx;
+try{const m=localStorage.getItem('spelsatt');if(MODES[m])mode=m}catch{}
+if(!canSave)claude.use('downloads').then(d=>{canSave=!!d;const b=$('save');if(b)b.hidden=!canSave}).catch(()=>{});
+const audio=new Audio();
+for(const h of ['ha','hb'])$(h).innerHTML='<g><circle r="25" fill="#fff3f7"/><circle r="15" fill="#38051d"/>'+[0,60,120,180,240,300].map(a=>`<path d="M-2.5-16h5v7h-5z" fill="#fff3f7" transform="rotate(${a})"/>`).join('')+'</g>';
+
+const say=t=>{$('msg').textContent=t||'';$('msg').hidden=!t};
+const getCtx=()=>ctx??=new (window.AudioContext||window.webkitAudioContext)();
+
+/* Ljud */
+function clean(buf,max){            // mono, klipp tystnad, jämna ut volymen
+  const sr=buf.sampleRate, n=Math.min(buf.length,Math.round(max*sr)), x=new Float32Array(n);
+  for(let c=0;c<buf.numberOfChannels;c++){const d=buf.getChannelData(c);for(let i=0;i<n;i++)x[i]+=d[i]/buf.numberOfChannels}
+  const w=Math.round(sr*.02), e=[];
+  for(let i=0;i<n;i+=w){let s=0,k=Math.min(n,i+w);for(let j=i;j<k;j++)s+=x[j]*x[j];e.push(Math.sqrt(s/(k-i)))}
+  const top=e.reduce((a,b)=>Math.max(a,b),0);
+  if(top<.003)return null;
+  const lim=Math.max(.002,top*.06), a=e.findIndex(v=>v>lim), b=e.findLastIndex(v=>v>lim), pad=sr*.08;
+  const y=x.slice(Math.max(0,Math.round(a*w-pad)),Math.min(n,Math.round((b+1)*w+pad)));
+  if(y.length<sr*.4)return null;
+  let peak=0;for(const v of y)peak=Math.max(peak,Math.abs(v));
+  const g=Math.min(30,.92/peak), f=Math.round(sr*.015);
+  for(let i=0;i<y.length;i++)y[i]*=g*Math.min(1,i/f,(y.length-1-i)/f);
+  return {fwd:clip(y,sr),rev:clip(y.slice().reverse(),sr)};
+}
+function clip(x,sr){
+  const v=new DataView(new ArrayBuffer(44+x.length*2)), s=(o,t)=>[...t].forEach((c,i)=>v.setUint8(o+i,c.charCodeAt(0)));
+  s(0,'RIFF');v.setUint32(4,36+x.length*2,true);s(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);
+  v.setUint32(24,sr,true);v.setUint32(28,sr*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);s(36,'data');v.setUint32(40,x.length*2,true);
+  for(let i=0;i<x.length;i++)v.setInt16(44+i*2,Math.max(-1,Math.min(1,x[i]))*32767,true);
+  const blob=new Blob([v],{type:'audio/wav'}), peaks=[], N=90;
+  for(let k=0;k<N;k++){let m=0;for(let i=Math.floor(k*x.length/N);i<Math.floor((k+1)*x.length/N);i++)m=Math.max(m,Math.abs(x[i]));peaks.push(m)}
+  return {x,sr,blob,url:URL.createObjectURL(blob),peaks,len:x.length/sr,pos:0,a:0,b:1};
+}
+function split(c){                   // dela i korta bitar vid de tystaste ställena
+  if(c.bits)return c.bits;
+  const n=c.len<2?1:c.len<4.5?2:c.len<8?3:4, w=Math.round(c.sr*.03), cut=[0];
+  for(let k=1;k<n;k++){let best=1e9,at=0;const m=k/n*c.x.length,q=.13/n*3*c.x.length/2;
+    for(let i=Math.round(m-q);i<m+q;i+=w){let e=0;for(let j=i;j<i+w;j++)e+=c.x[j]*c.x[j];if(e<best){best=e;at=i+(w>>1)}}
+    cut.push(at)}
+  cut.push(c.x.length);
+  return c.bits=n<2?[]:cut.slice(1).map((e,i)=>{const y=c.x.slice(cut[i],e),f=Math.round(c.sr*.008);
+    for(let k=0;k<f;k++){y[k]*=k/f;y[y.length-1-k]*=k/f}
+    return Object.assign(clip(y,c.sr),{of:c,a:cut[i]/c.x.length,b:e/c.x.length})});
+}
+function join(list){
+  const gap=Math.round(list[0].sr*.6), out=new Float32Array(list.reduce((n,c)=>n+c.x.length+gap,-gap));let at=0;
+  for(const c of list){out.set(c.x,at);at+=c.x.length+gap}
+  return clip(out,list[0].sr);
+}
+const drop=t=>{if(t)for(const c of [t.fwd,t.rev])for(const k of [c,...c.bits||[]])URL.revokeObjectURL(k.url)};
+function route(type){try{if(navigator.audioSession)navigator.audioSession.type=type}catch{}}
+function halt(){queue=[];rest()}
+function rest(){if(playing){playing.pos=0;playing=null;audio.pause()}paint()}
+async function toggle(c,auto){
+  if(rec||arm||busy)return;
+  if(!auto){say();queue=[];if(step===2&&!open&&c===song.fwd&&copy)reveal()}
+  if(playing===c&&!audio.paused){audio.pause();return paint()}
+  if(playing!==c){rest();route('playback');audio.src=c.url;playing=c;shown=c.of||c}
+  audio.preservesPitch=audio.webkitPreservesPitch=true;audio.playbackRate=slow&&step===1?.6:1;
+  try{await audio.play()}catch(e){if(e.name!=='AbortError'){halt();if(auto)ended();else say('Det gick inte att spela upp. Tryck en gång till.')}}
+  paint();label();
+}
+function ended(){
+  if(queue.length){rest();return toggle(queue.shift(),true)}
+  halt();if(step===2&&!open&&mode!=='gissa')reveal();else if(step===2)label();
+}
+audio.onended=()=>{if(playing)ended()};
+
+/* Poäng */
+/* Likhet: melodi (tonhöjd), klang (mel-spektrum) och rytm, matchade med tidsvridning */
+function features(x,sr){
+  const D=Math.max(1,Math.round(sr/12000)), r=sr/D, n=Math.floor(x.length/D), y=new Float32Array(n);
+  for(let i=0;i<n;i++){let s=0;for(let j=0;j<D;j++)s+=x[i*D+j];y[i]=s/D}
+  const N=512, H=Math.round(r*.025), B=14, out=[], win=new Float32Array(N), re=new Float32Array(N), im=new Float32Array(N);
+  for(let i=0;i<N;i++)win[i]=.5-.5*Math.cos(2*Math.PI*i/(N-1));
+  const mel=f=>2595*Math.log10(1+f/700), inv=m=>700*(10**(m/2595)-1), lo=mel(150), hi=mel(4500), edge=[];
+  for(let b=0;b<=B+1;b++)edge.push(inv(lo+(hi-lo)*b/(B+1))*N/r);
+  const L0=Math.floor(r/900), L1=Math.min(N>>1,Math.floor(r/75));
+  let top=1e-9;
+  for(let p=0;p+N<=n;p+=H){
+    let e=0;for(let i=0;i<N;i++){const v=y[p+i];e+=v*v;re[i]=v*win[i];im[i]=0}
+    e/=N;top=Math.max(top,e);
+    // tonhöjd: normaliserad autokorrelation
+    const W=N-L1, ac=[];let best=0,lag=0;
+    for(let l=L0;l<=L1;l++){let s=0,a=1e-9,b=1e-9;for(let i=0;i<W;i++){const u=y[p+i],v=y[p+i+l];s+=u*v;a+=u*u;b+=v*v}ac[l]=s/Math.sqrt(a*b);best=Math.max(best,ac[l])}
+    for(let l=L0+1;l<L1;l++)if(ac[l]>best*.9&&ac[l]>=ac[l-1]&&ac[l]>=ac[l+1]){const d=ac[l-1]-2*ac[l]+ac[l+1];lag=l+(d?(ac[l-1]-ac[l+1])/(2*d):0);break}
+    fft(re,im);
+    const m=[];for(let b=0;b<B;b++){let s=1e-9;for(let k=Math.max(1,Math.ceil(edge[b]));k<edge[b+2];k++){const w=k<edge[b+1]?(k-edge[b])/(edge[b+1]-edge[b]):(edge[b+2]-k)/(edge[b+2]-edge[b+1]);s+=w*(re[k]*re[k]+im[k]*im[k])}m.push(Math.log(s))}
+    const c=[];for(let k=1;k<=8;k++){let s=0;for(let b=0;b<B;b++)s+=m[b]*Math.cos(Math.PI*k*(b+.5)/B);c.push(s/B)}
+    out.push({e,c,p:best>.6&&lag?12*Math.log2(r/lag/55):null});
+  }
+  const loud=out.filter(f=>f.e>top*.003);
+  for(let k=0;k<8;k++){const m=loud.reduce((s,f)=>s+f.c[k],0)/(loud.length||1);for(const f of out)f.c[k]-=m}
+  for(const f of out){f.v=Math.max(0,1+Math.log10(f.e/top+1e-9)/2.5);if(f.v<.15){f.p=null;f.c.fill(0)}}
+  const ps=out.filter(f=>f.p!==null).map(f=>f.p).sort((a,b)=>a-b), mid=ps[ps.length>>1]??0;
+  for(const f of out)if(f.p!==null)f.p-=mid;
+  return out;
+}
+function fft(re,im){
+  const n=re.length;
+  for(let i=1,j=0;i<n;i++){let b=n>>1;for(;j&b;b>>=1)j^=b;j^=b;if(i<j){let t=re[i];re[i]=re[j];re[j]=t;t=im[i];im[i]=im[j];im[j]=t}}
+  for(let s=2;s<=n;s<<=1){const h=s>>1,a=-2*Math.PI/s;for(let k=0;k<h;k++){const c=Math.cos(a*k),d=Math.sin(a*k);for(let i=k;i<n;i+=s){const q=i+h,u=re[q]*c-im[q]*d,v=re[q]*d+im[q]*c;re[q]=re[i]-u;im[q]=im[i]-v;re[i]+=u;im[i]+=v}}}
+}
+function align(A,B,shift,W){
+  const n=A.length,m=B.length,band=Math.max(12,Math.round(m*.2)),INF=1e9;
+  let prev=new Float64Array(m+1).fill(INF),pl=new Float64Array(m+1);prev[0]=0;
+  for(let i=1;i<=n;i++){
+    const cur=new Float64Array(m+1).fill(INF),cl=new Float64Array(m+1),c=Math.round(i*m/n),a=A[i-1];
+    for(let j=Math.max(1,c-band);j<=Math.min(m,c+band);j++){
+      const b=B[j-1];let d=0;
+      for(let k=0;k<8;k++){const q=a.c[k]-b.c[k];d+=q*q}
+      d=Math.min(1,Math.sqrt(d)/2.2);
+      let t;if(a.p!==null&&b.p!==null)t=Math.min(1,Math.abs(a.p-b.p-shift)/5);else t=a.p===null&&b.p===null?0:.7;
+      const w=Math.max(a.v,b.v)+.05, k=w*(W[0]*t+W[1]*d+W[2]*Math.min(1,Math.abs(a.v-b.v)*2));
+      const D=prev[j-1]+k*2,U=prev[j]+k*1.3+.03*w,L=cur[j-1]+k*1.3+.03*w;
+      if(D<=U&&D<=L){cur[j]=D;cl[j]=pl[j-1]+2*w}else if(U<=L){cur[j]=U;cl[j]=pl[j]+w}else{cur[j]=L;cl[j]=cl[j-1]+w}
+    }
+    prev=cur;pl=cl;
+  }
+  return pl[m]?prev[m]/pl[m]:1;
+}
+function likeness(xa,xb,sr,speech){      // 0–100, original mot rättvänt försök
+  const A=features(xa,sr),B=features(xb,sr),n=B.length;if(A.length<4||n<4)return 0;
+  const W=speech?[.25,.45,.3]:[.7,.1,.2], thin=x=>x.filter((_,i)=>i%3===0), a3=thin(A);
+  const cost=b=>{                      // sök tonläge grovt på var tredje ruta, sedan noga runt det bästa
+    const b3=thin(b);let m=9,at=0;for(let s=-7;s<=7;s+=.5){const k=align(a3,b3,s,W);if(k<m){m=k;at=s}}
+    return Math.min(...[-.25,0,.25].map(d=>align(A,b,at+d,W)))};
+  // slumpnivå: samma försök i fel ordning. Det som bara liknar av en slump ska inte ge poäng
+  const turn=f=>[...B.slice(Math.round(n*f)),...B.slice(0,Math.round(n*f))];
+  const luck=(cost(B.slice().reverse())+cost(turn(.33))+cost(turn(.67)))/3;
+  const c=(cost(B)+Math.max(0,.75-Math.min(A.length,n)/Math.max(A.length,n))*.5)/Math.max(.38,luck);
+  const map=speech?[[0,100],[.2,95],[.5,78],[.65,58],[.75,35],[.85,15],[1,0]]:[[0,100],[.15,95],[.3,85],[.45,70],[.6,50],[.75,25],[.95,0]];
+  for(let i=1;i<map.length;i++){const [a,p]=map[i-1],[b,q]=map[i];if(c<=b)return Math.round(p+(q-p)*(c-a)/(b-a))}
+  return 0;
+}
+/* Vågen */
+function bars(peaks,p,from=0){
+  const cv=$('wave'),r=devicePixelRatio||1,w=cv.clientWidth,h=cv.clientHeight;if(!w)return;
+  if(cv.width!==Math.round(w*r)||cv.height!==Math.round(h*r)){cv.width=Math.round(w*r);cv.height=Math.round(h*r)}
+  const g=cv.getContext('2d');g.setTransform(r,0,0,r,0,0);g.clearRect(0,0,w,h);
+  const n=45,q=(w-28)/n,b=Math.max(2,q*.55);g.lineCap='round';g.lineWidth=b;
+  for(let i=0;i<n;i++){
+    const v=Math.max(peaks[i*2],peaks[i*2+1]),l=Math.max(0,v*(h-22)-b)/2,x=14+(i+.5)*q;
+    g.strokeStyle=i/n<p&&i/n>=from?'#ffd22e':'#ff9cc0';g.beginPath();g.moveTo(x,h/2-l);g.lineTo(x,h/2+l+.01);g.stroke()}
+}
+const FLAT=Array(90).fill(0);
+function paint(){
+  if(rec)return;
+  const c=playing&&(playing.of||playing)===shown?playing:null;
+  bars(shown?shown.peaks:FLAT,c?c.a+c.pos/c.len*(c.b-c.a):0,c?c.a:0);
+  for(const b of plays){const on=playing===b.clip&&!audio.paused;if(b.on!==on){b.on=on;if(b.icon)b.el.firstChild.innerHTML=svg(on?'pause':'play');b.el.setAttribute('aria-pressed',on)}}
+}
+const ro=new ResizeObserver(()=>{paint();fit()});
+
+/* Skärmar: rubrik, rad, runda knappar [namn, ikon, klass, handling eller ljud], avlånga knappar [namn, handling, klass] */
+const talk=()=>mode==='prata', singer=()=>TEAM[round%2], mimic=()=>TEAM[1-round%2];
+const source=()=>chain.length?chain.at(-1).fwd:song.rev;
+const total=()=>`Rött ${pts[0]}, gult ${pts[1]}.`;
+const praise=n=>n>=85?'Helt otroligt!':n>=70?'Riktigt snyggt!':n>=50?'Man hör vad det är!':n>=30?'En bit på väg.':'Det blev en helt ny låt.';
+const left=()=>{const s=chain.map(t=>t.score),m=Math.max(...s);return chain.length>1&&m?`Mest likt originalet: person ${s.indexOf(m)+2}, ${m} %.`:'Så mycket av låten överlevde.'};
+function screen(){
+  const w=talk()?'meningen':'sången';
+  if(arm)return ['Gör dig redo',step?'Snart ska du härma.':talk()?'Snart ska du prata.':'Snart ska du sjunga.',[['Avbryt','num','red',()=>arm?.stop()]]];
+  if(rec)return [(talk()?'Prata':'Sjung')+(step?' baklänges!':' nu!'),!step&&talk()&&tip?`”${tip}”`:'Tryck på stopp när du är klar.',[['Stopp','stop','red stop',stop]]];
+  if(step===0&&!song){
+    const b=[['Förslag','tip','milk small',suggest],['Spela in','mic','red',start]];
+    if(!round)b.push(['Spelsätt','people','milk small',choose]);
+    if(talk())return [tip?'Säg så här':'Säg en mening',tip?`”${tip}”`:'Några sekunder räcker.',b];
+    if(mode==='lag')return [tip?'Sjung '+tip:singer()+' sjunger',tip?`${singer()} sjunger, runda ${1+(round>>1)} av 3.`:`Runda ${1+(round>>1)} av 3. ${total()}`,b];
+    return ['Sjung '+(tip||'en låtsnutt'),'5–10 sekunder räcker.',b];
+  }
+  if(step===0)return [mode==='lag'?'Ge till '+mimic().toLowerCase():mode==='visk'?'Skicka vidare':'Ge till kompisen',`Nu ska ${w} härmas baklänges.`,
+    [['Gör om','redo','milk small',start],['Nästa','next','red',()=>go(1)],['Lyssna','play','milk small',song.fwd]]];
+  if(step===1&&passing){
+    const b=[['Gör om','redo','milk small',()=>{drop(chain.pop());passing=false;go(1)}],['Klart','check','milk small',finish]];
+    if(chain.length<8)b.splice(1,0,['Nästa','next','red',()=>{passing=false;go(1)}]);
+    return ['Skicka vidare',chain.length>1?chain.length+' har härmat. Fler som vill?':'En har härmat. Fler som vill?',b];
+  }
+  if(step===1)return [mode==='lag'?mimic()+' härmar':mode==='visk'?`Person ${chain.length+2} härmar`:'Härma det du hör',
+    split(source()).length?'Tryck på bandet för att öva bit för bit.':`Lyssna baklänges. ${talk()?'Säg':'Sjung'} sedan likadant.`,
+    [['Lyssna','play','sun',source()],['Härma','mic','red',start]],[['Långsamt',()=>{slow=!slow;audio.playbackRate=slow?.6:1;view()},'toggle',slow]]];
+  if(step===3){const d=pts[0]-pts[1];return [d?TEAM[d>0?0:1]+' vann!':'Oavgjort!',total(),[['Ny match','redo','red',()=>{reset();go(0)}]]]}
+  const save=[canShare?'Dela':'Spara','save','milk small',store,'save'], own=['Försöket','play','sun',copy?.rev], orig=['Originalet','play','milk',song.fwd];
+  if(mode==='visk')return [open?score+' % kvar':'Vad blev kvar?',open?left():'Först originalet, sedan en i taget.',
+    [['Spela alla','play','sun',all],save],[...[song.fwd,...chain.map(t=>t.rev)].map((c,i)=>[String(i+1),c,'nr']),['Ny låt',fresh,'wide']]];
+  if(mode==='gissa'&&!open)return ['Vilken låt är det?','Lyssna och gissa högt!',[own,['Facit','eye','red',()=>{reveal();toggle(song.fwd)}]]];
+  if(mode==='lag')return [open?`${mimic()}: ${score} p`:'Hur gick det?',open?total():'Så här låter försöket baklänges.',[own,orig,save],open?[[round<5?'Nästa lag sjunger':'Se vem som vann',next,'wide']]:[]];
+  return [open?score+' % likt!':'Lyckades du?',open?(talk()&&score<30?'Det blev ett helt nytt språk.':praise(score)):'Så här låter försöket baklänges.',[own,orig,save],[['Försök igen',()=>go(1)],[talk()?'Ny mening':'Ny låt',fresh]]];
+}
+function view(){
+  const [h,s,btns,pills=[]]=screen(),dock=$('dock'),row=$('pills'),keep=playing&&shown;
+  $('head').textContent=h;$('sub').textContent=s;fit();
+  $('tag').textContent=MODES[mode][2];$('tagline').style.display=mode==='duell'?'':'none';$('deck').classList.toggle('back',step===1&&!passing);
+  [...$('dots').children].forEach((d,i)=>d.className=i===Math.min(step,2)?'on':'');$('dots').setAttribute('aria-label',`Steg ${Math.min(step,2)+1} av 3`);
+  $('home').hidden=!!(rec||arm)||!(step===1||mode==='lag'&&step<3&&(step||round));
+  shown=keep||(step===0?song?.fwd:step===1?(passing?chain.at(-1).fwd:source()):step===2?(mode==='visk'?song.fwd:copy.rev):null);
+  plays=[];dock.replaceChildren();row.replaceChildren();row.hidden=!pills.length;
+  const wire=(el,act,icon)=>{if(typeof act==='function')el.onclick=act;else{el.onclick=()=>toggle(act);plays.push({el,clip:act,on:false,icon})}};
+  for(const [name,icon,cls,act,id] of btns){
+    const el=document.createElement('button');el.className=cls;el.innerHTML=`<span${icon==='num'?' class="num" id="num">3':'>'+svg(icon)}</span>${name}`;
+    if(id){el.id=id;el.hidden=!canSave}
+    wire(el,act,icon==='play');dock.append(el);
+  }
+  for(const [name,act,cls,on] of pills){
+    const el=document.createElement('button');el.textContent=name;el.className=cls||'';
+    if(cls==='toggle')el.setAttribute('aria-pressed',on);
+    if(cls==='nr')el.setAttribute('aria-label',name==='1'?'Spela originalet':'Spela person '+name);
+    wire(el,act);row.append(el);
+  }
+  const box=$('bits');box.replaceChildren();
+  if(step===1&&!passing&&!rec&&!arm)split(source()).forEach((c,i)=>{
+    const el=document.createElement('button');el.setAttribute('aria-label','Öva på bit '+(i+1));
+    const x=f=>`calc(14px + ${f}*(100% - 28px))`;el.style.left=x(c.a);el.style.width=`calc(${c.b-c.a}*(100% - 28px))`;
+    wire(el,c);box.append(el)});
+  lock();paint();
+}
+function fit(){const h=$('head');h.style.fontSize='';const m=document.createRange();m.selectNodeContents(h);const w=m.getBoundingClientRect().width,c=h.clientWidth;if(w>c)h.style.fontSize=Math.max(22,Math.floor(42*c/w)-1)+'px'}
+document.fonts?.ready.then(fit);
+function lock(){for(const b of document.querySelectorAll('button'))b.disabled=busy}
+function go(n){say();halt();step=n;view();$('head').focus({preventScroll:true})}
+function clear(){halt();drop(song);drop(copy);chain.forEach(drop);song=copy=null;chain=[];passing=open=slow=false;tip=''}
+function reset(){clear();pts=[0,0];round=0}
+function fresh(){clear();go(0)}
+function next(){clear();round++;if(round>5){step=3;view();if(pts[0]!==pts[1])party()}else go(0)}
+function suggest(){const l=talk()?LINES:SONGS;let t;do t=l[Math.floor(Math.random()*l.length)];while(t===tip);tip=t;say();view();document.querySelector('#dock button').focus({preventScroll:true})}
+function reveal(){if(open)return;open=true;if(mode==='lag')pts[1-round%2]+=score;view();if(score>=(mode==='visk'?50:70))party()}
+function finish(){score=chain.at(-1).score;open=false;go(2);all()}
+function all(){halt();say();queue=[song.fwd,...chain.map(t=>t.rev)];ended()}
+function label(){                     // viskleken: vem som hörs just nu
+  if(mode!=='visk'||step!==2)return;
+  const n=[song.fwd,...chain.map(t=>t.rev)].indexOf(playing);
+  if(n>=0)$('sub').textContent=n?`Person ${n+1}: ${chain[n-1].score} % likt`:'Originalet';else if(open)$('sub').textContent=left();
+}
+
+/* Spara och dela */
+const canShare=!window.claude?.use&&!!navigator.canShare?.({files:[new File([''],'a.wav',{type:'audio/wav'})]});
+async function store(){
+  halt();say();
+  const name='gnujS.wav',c=join([song.fwd,...(mode==='visk'?chain:[copy]).map(t=>t.rev)]);
+  try{
+    if(window.claude?.use)await (await claude.use('downloads')).save({filename:name,data:c.blob});
+    else if(canShare)await navigator.share({files:[new File([c.blob],name,{type:'audio/wav'})]});
+    else{const a=document.createElement('a');a.href=c.url;a.download=name;a.click()}
+  }catch(e){if(e.name!=='AbortError')say('Filen sparades inte.')}
+  setTimeout(()=>URL.revokeObjectURL(c.url),60000);
+}
+
+/* Rutor */
+function sheet(title,rows){
+  const d=$('sheet');d.innerHTML='<h2 id="sh"></h2>';$('sh').textContent=title;
+  for(const [name,text,cls,on,act] of rows){
+    const b=document.createElement('button');b.className=cls;b.innerHTML='<b></b><span></span>';b.firstChild.textContent=name;b.lastChild.textContent=text;
+    if(on!==null)b.setAttribute('aria-pressed',on);b.onclick=()=>{d.close();act?.()};d.append(b)}
+  d.showModal();
+}
+$('sheet').onclick=e=>{if(e.target===$('sheet')){const r=$('sheet').getBoundingClientRect();if(e.clientY<r.top||e.clientX<r.left||e.clientX>r.right)$('sheet').close()}};
+function choose(){halt();sheet('Välj spelsätt',Object.entries(MODES).map(([k,[n,t]])=>[n,t,'',k===mode,()=>{mode=k;try{localStorage.setItem('spelsatt',k)}catch{}reset();go(0)}]))}
+function leave(){
+  if(mode!=='lag'&&!chain.length)return fresh();
+  halt();sheet(mode==='lag'?'Avsluta matchen?':'Börja om från början?',[['Fortsätt spela','','plain',null],[mode==='lag'?'Avsluta':'Börja om','','plain yes',null,()=>{reset();go(0)}]]);
+}
+
+/* Konfetti */
+let bitsAir=[];
+function party(){
+  if(calm.matches)return;
+  const c=$('party');c.width=innerWidth;c.height=innerHeight;
+  bitsAir=Array.from({length:110},(_,i)=>({x:innerWidth/2,y:innerHeight*.35,vx:(Math.random()-.5)*Math.min(900,innerWidth*2),vy:-Math.random()*620-120,r:Math.random()*6,s:6+Math.random()*7,c:['#ffd22e','#e8301c','#fff3f7','#ff8a1f','#ff5f93'][i%5]}));
+}
+function fall(dt){
+  if(!bitsAir.length)return;
+  const c=$('party'),g=c.getContext('2d');g.clearRect(0,0,c.width,c.height);
+  bitsAir=bitsAir.filter(b=>b.y<c.height+20);
+  for(const b of bitsAir){b.vy+=900*dt;b.vx*=1-.8*dt;b.x+=b.vx*dt;b.y+=b.vy*dt;b.r+=6*dt;g.save();g.translate(b.x,b.y);g.rotate(b.r);g.fillStyle=b.c;g.fillRect(-b.s/2,-b.s/4,b.s,b.s/2*Math.abs(Math.cos(b.r*1.3))+1);g.restore()}
+}
+
+/* Inspelning */
+async function start(){
+  if(busy||arm||rec)return;
+  say();halt();
+  if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder)return say('Det går inte att spela in här. Öppna sidan i Safari eller Chrome.');
+  busy=true;lock();let stream;
+  try{
+    getCtx().resume();route('play-and-record');
+    stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
+    busy=false;
+    const ok=await new Promise(done=>{
+      let n=3;const t=setInterval(()=>{if(--n)$('num').textContent=n;else end(true)},650), end=v=>{clearInterval(t);arm=null;done(v)};
+      arm={stop:()=>end(false)};view();$('num').parentNode.focus({preventScroll:true});
+    });
+    if(!ok){stream.getTracks().forEach(t=>t.stop());route('playback');return view()}
+    const mr=new MediaRecorder(stream), parts=[], an=ctx.createAnalyser(), src=ctx.createMediaStreamSource(stream);
+    an.fftSize=2048;src.connect(an);
+    mr.ondataavailable=e=>{if(e.data.size)parts.push(e.data)};
+    mr.onstop=()=>{src.disconnect();stream.getTracks().forEach(t=>t.stop());route('playback');rec=null;take(new Blob(parts,{type:mr.mimeType}))};
+    mr.start();
+    rec={mr,an,buf:new Float32Array(2048),t0:performance.now(),max:MAX[step],peaks:FLAT.slice()};
+    stream.getAudioTracks()[0].onended=stop;
+  }catch(e){
+    stream?.getTracks().forEach(t=>t.stop());rec=arm=null;
+    var fail=(e.name==='NotFoundError'?'Ingen mikrofon hittades.':
+      e.name==='NotAllowedError'?'Tillåt mikrofonen och tryck igen. Funkar det inte? Öppna sidan i Safari eller Chrome.':
+      'Mikrofonen är upptagen. Stäng andra appar och försök igen.');
+  }
+  busy=false;view();if(fail)say(fail);if(rec)$('dock').firstChild.focus({preventScroll:true});
+}
+function stop(){if(rec&&rec.mr.state!=='inactive')rec.mr.stop()}
+async function take(blob){
+  busy=true;lock();let got,err='Det hördes knappt något. Gå närmare och sjung igen.';
+  try{got=clean(await getCtx().decodeAudioData(await blob.arrayBuffer()),MAX[step])}catch{err='Något gick fel. Spela in en gång till.'}
+  busy=false;
+  if(!got){view();return say(err)}
+  if(step===0){drop(song);song=got;go(0)}
+  else if(mode==='visk'){got.score=likeness(song.fwd.x,got.rev.x,song.fwd.sr);chain.push(got);passing=true;go(1)}
+  else{drop(copy);copy=got;open=false;score=likeness(song.fwd.x,copy.rev.x,song.fwd.sr,talk());go(2);toggle(copy.rev,true)}
+}
+
+/* Kassetten */
+function frame(now){
+  const dt=Math.min(.1,(now-last)/1000);last=now;let p=0,move=false;fall(dt);
+  if(rec){
+    const t=(now-rec.t0)/1000;p=Math.max(0,Math.min(1,t/rec.max));move=true;
+    rec.an.getFloatTimeDomainData(rec.buf);let m=0;for(const v of rec.buf)m=Math.max(m,Math.abs(v));
+    const i=Math.min(89,Math.floor(p*90));rec.peaks[i]=Math.max(rec.peaks[i],Math.min(1,Math.sqrt(m)));
+    bars(rec.peaks,p);$('dock').style.setProperty('--p',p);
+    if(t>=rec.max)stop();
+  }else if(playing){playing.pos=Math.min(audio.currentTime,playing.len);p=playing.pos/playing.len;move=!audio.paused;paint()}
+  const R=q=>Math.sqrt(900+q*4284);
+  $('ra').setAttribute('r',R(1-p));$('rb').setAttribute('r',R(p));
+  if(move&&!calm.matches){turn-=dt*150*(playing?audio.playbackRate:1);for(const h of ['ha','hb'])$(h).firstChild.setAttribute('transform',`rotate(${turn%360})`)}
+  requestAnimationFrame(frame);
+}
+$('home').onclick=leave;
+document.addEventListener('visibilitychange',()=>{if(document.hidden){arm?.stop();stop()}});
+view();ro.observe($('wave'));requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>

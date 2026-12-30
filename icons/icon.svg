@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<path fill="#fff3f7" d="M0 0h512v136H0z"/><path fill="#ffd22e" d="M0 136h512v80H0z"/><path fill="#ff8a1f" d="M0 216h512v80H0z"/><path fill="#ff5f93" d="M0 296h512v80H0z"/><path fill="#e8301c" d="M0 376h512v136H0z"/>
+<rect x="56" y="160" width="400" height="192" rx="96" fill="#38051d"/>
+<clipPath id="w"><rect x="76" y="180" width="360" height="152" rx="76"/></clipPath>
+<g clip-path="url(#w)"><path fill="#f6c3d6" d="M76 180h360v152H76z"/><circle cx="154" cy="256" r="126" fill="#5a2a22"/></g>
+<g transform="translate(154 256)"><circle r="54" fill="#fff3f7"/><circle r="33" fill="#38051d"/><path d="M-6-36H6v17H-6z" fill="#fff3f7" transform="rotate(15)"/><path d="M-6-36H6v17H-6z" fill="#fff3f7" transform="rotate(75)"/><path d="M-6-36H6v17H-6z" fill="#fff3f7" transform="rotate(135)"/><path d="M-6-36H6v17H-6z" fill="#fff3f7" transform="rotate(195)"/><path d="M-6-36H6v17H-6z" fill="#fff3f7" transform="rotate(255)"/><path d="M-6-36H6v17H-6z" fill="#fff3f7" transform="rotate(315)"/></g><g transform="translate(358 256)"><circle r="54" fill="#fff3f7"/><circle r="33" fill="#38051d"/><path d="M-6-36H6v17H-6z" fill="#fff3f7" transform="rotate(15)"/><path d="M-6-36H6v17H-6z" fill="#fff3f7" transform="rotate(75)"/><path d="M-6-36H6v17H-6z" fill="#fff3f7" transform="rotate(135)"/><path d="M-6-36H6v17H-6z" fill="#fff3f7" transform="rotate(195)"/><path d="M-6-36H6v17H-6z" fill="#fff3f7" transform="rotate(255)"/><path d="M-6-36H6v17H-6z" fill="#fff3f7" transform="rotate(315)"/></g>
+</svg>
